@@ -1,0 +1,25 @@
+{
+  "name": "betail-market-bf",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "overrides": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "scripts": {
+    "postinstall": "node scripts/fix-next-react-is.js",
+    "dev:web": "npm --workspace @betail-market-bf/web run dev",
+    "build:web": "npm --workspace @betail-market-bf/web run build",
+    "lint:web": "npm --workspace @betail-market-bf/web run lint",
+    "typecheck": "npm --workspace @betail-market-bf/web run typecheck",
+    "keepalive:supabase": "node scripts/keep-supabase-alive.mjs --once",
+    "keepalive:supabase:loop": "node scripts/keep-supabase-alive.mjs --loop"
+  }
+}
