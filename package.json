@@ -16,7 +16,9 @@
   "scripts": {
     "postinstall": "node scripts/fix-next-react-is.js",
     "dev:web": "npm --workspace @betail-market-bf/web run dev",
+    "dev:web:lan": "npm --workspace @betail-market-bf/web run dev -- --hostname 0.0.0.0 --port 3000",
     "build:web": "npm --workspace @betail-market-bf/web run build",
+    "start:web": "npm --workspace @betail-market-bf/web run start -- --hostname 0.0.0.0 --port 3000",
     "lint:web": "npm --workspace @betail-market-bf/web run lint",
     "typecheck": "npm --workspace @betail-market-bf/web run typecheck",
     "keepalive:supabase": "node scripts/keep-supabase-alive.mjs --once",

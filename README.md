@@ -1,99 +1,183 @@
 # Zeta Betail
 
-Projet applicatif de vente securisee de betail, volaille et produits d'elevage pour le Burkina Faso.
+Application web de vente securisee de betail et volaille pour le Burkina Faso.
 
-Nom de produit retenu :
+## Resume
 
-- marque : `Zeta`
-- produit : `Zeta Betail`
+Zeta Betail couvre aujourd'hui :
 
-Note technique :
+- un front public avec accueil, catalogue et fiches produit
+- un tunnel de reservation acheteur
+- un espace vendeur pour publier, suivre et gerer les annonces
+- un suivi commandes, paiements et echeances
+- une integration Supabase pour auth, base de donnees et stockage
+- un keep-alive GitHub Actions pour eviter la mise en pause automatique du projet Supabase
 
-- le dossier reste provisoirement `betail-market-bf/` pour ne pas casser le chantier en cours
-- la base de donnees Supabase, elle, restera totalement separee de `Nyota`
+## Etat actuel
 
-## Ce qu'on construit
+Le chantier actif est :
 
-- une vraie `web app`, pas un simple site vitrine
-- un front public pour catalogue, fiches produits et reservation
-- des espaces acheteur et vendeur
-- une logique de paiement comptant ou echelonne
-- un systeme de fonds bloques avec liberation controlee
-- un admin separe qui viendra se brancher sur la meme base
+- `apps/web` : application Next.js principale
 
-## Choix techniques de depart
+Le chantier reserve plus tard :
 
-- `Next.js` avec `App Router`
+- `apps/admin` : futur back-office separe
+- `packages/shared` : modules communs si le projet s'elargit
+
+## Stack technique
+
+- `Next.js 15`
+- `React 19`
 - `TypeScript`
-- structure monorepo simple avec `apps/` et `packages/`
-- `apps/web/` pour la web app principale
-- `apps/admin/` reserve pour le back-office separe
-- `packages/shared/` reserve pour les schemas et modules communs
+- `Supabase`
 
-## Structure
+## Structure du repo
 
-- `docs/` : cadrage produit, fonctionnel et technique
-- `apps/web/` : vraie base du front applicatif
-- `apps/web/mockups/` : anciennes maquettes HTML de reference
-- `apps/admin/` : notes et perimetre de l'admin separe
-- `packages/shared/` : code partage plus tard
+- `apps/web/` : web app Zeta
+- `docs/` : produit, architecture, schema et checklists
+- `scripts/` : scripts utilitaires, dont keep-alive Supabase
+- `supabase/migrations/` : SQL de structure et correctifs
 
-## Lancer plus tard
+## Prerequis
+
+- `Node.js 22+` recommande
+- `npm`
+- un projet `Supabase` si on veut sortir du mode fallback local
+
+## Installation
 
 Depuis `betail-market-bf/` :
 
 ```bash
 npm install
-npm run dev:web
-npm run typecheck
 ```
 
-## Points importants pour la V1
+## Scripts utiles
 
-- photos seulement
-- vendeurs verifies uniquement
-- acheteurs particuliers et professionnels
-- paiement echelonne surtout pour ceremonies
-- fonds bloques jusqu'a validation finale
-- pas de livraison integree dans la V1
+- `npm run dev:web` : dev local standard
+- `npm run dev:web:lan` : dev visible sur telephone en reseau local
+- `npm run build:web` : build Next.js
+- `npm run start:web` : demarrage apres build sur `0.0.0.0:3000`
+- `npm run lint:web` : lint
+- `npm run typecheck` : verification TypeScript
+- `npm run keepalive:supabase` : ping unique Supabase
+- `npm run keepalive:supabase:loop` : ping toutes les 48h en local
 
-## Prochaines etapes recommandees
+## Lancement rapide
 
-1. brancher la vraie authentification
-2. brancher la base de donnees produit
-3. coder le tunnel de reservation
-4. poser les regles de paiement et de sequestre
-5. sortir l'admin separe sur la meme logique de donnees
+### 1. Dev local
 
-## Base de donnees V1
+```bash
+npm run dev:web
+```
 
-Le socle relationnel du projet isole commence ici :
+### 2. Test sur telephone
 
-- `supabase/migrations/0001_initial_schema.sql`
-- `supabase/migrations/0002_seller_settings_and_withdrawals.sql`
-- `supabase/migrations/0003_seller_security_controls.sql`
-- `docs/10_schema_relationnel_v1.md`
+```bash
+npm run dev:web:lan
+```
 
-## Variables d'environnement V1
+Puis ouvrir sur le telephone :
 
-Le projet peut maintenant basculer vers Supabase si ces variables sont renseignees :
+```text
+http://IP_DE_TON_PC:3000
+```
+
+Exemple :
+
+```text
+http://192.168.1.90:3000
+```
+
+### 3. Build + preview
+
+```bash
+npm run build:web
+npm run start:web
+```
+
+## Variables d'environnement
+
+Voir aussi :
+
+- `docs/14_lancement_local_et_supabase.md`
+- `.env.example`
+
+### Variables principales
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `SUPABASE_STORAGE_BUCKET`
+- `ZETA_SESSION_SECRET`
+- `ZETA_PUBLIC_APP_URL`
 
-Mode actuel :
+### Variables rappels / notifications
 
-- si les variables sont presentes, les produits et commandes passent par la base
-- les paiements d'echeance sont journalises dans `payments`
-- le dashboard vendeur lit maintenant `seller_profiles`, `products`, `orders` et `payments`
-- le vendeur peut maintenant creer et modifier ses annonces depuis la web app
-- les photos vendeur peuvent maintenant etre uploadees vers `Supabase Storage`
-- les photos vendeur alimentent maintenant le catalogue et la fiche produit
-- l'espace vendeur peut maintenant exporter les ventes en CSV
-- le profil vendeur et la fiche ferme peuvent maintenant etre mis a jour depuis `Parametres`
-- les retraits et preferences avancees utilisent la migration `0002`
-- la securite vendeur et la zone danger utilisent la migration `0003`
-- si `SUPABASE_STORAGE_BUCKET` n'est pas renseigne, le bucket `product-photos` est utilise par defaut
-- sinon, l'application garde le fallback local pour continuer le developpement
+- `ZETA_REMINDER_RUNNER_SECRET`
+- `ZETA_REMINDER_WEBHOOK_TOKEN`
+- `ZETA_REMINDER_EMAIL_WEBHOOK_URL`
+- `ZETA_REMINDER_SMS_WEBHOOK_URL`
+- `ZETA_REMINDER_WHATSAPP_WEBHOOK_URL`
+
+## Supabase
+
+Le projet peut tourner :
+
+- en mode `fallback local` si Supabase n'est pas entierement branche
+- ou en mode `base active` si les variables d'environnement sont remplies
+
+Points deja relies :
+
+- catalogue
+- produits vendeur
+- commandes
+- paiements
+- photos produit
+- avatar vendeur
+- notifications et rappels
+
+## Keep-alive Supabase
+
+Le repo contient :
+
+- `scripts/keep-supabase-alive.mjs`
+- `.github/workflows/supabase-keepalive.yml`
+- `docs/supabase-keepalive.md`
+
+Secret GitHub recommande :
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_KEEPALIVE_TABLE=keepalive_probe`
+
+La table dediee est documentee ici :
+
+- `supabase/migrations/0002_keepalive_probe.sql`
+
+## Docs a lire en priorite
+
+- `docs/03_architecture_technique.md`
+- `docs/04_parcours_utilisateurs.md`
+- `docs/10_schema_relationnel_v1.md`
+- `docs/12_checklist_qa_v1.md`
+- `docs/13_pack_demo_v1.md`
+- `docs/14_lancement_local_et_supabase.md`
+- `docs/supabase-keepalive.md`
+
+## Points d'attention
+
+- tester en priorite sur mobile
+- verifier les variables avant tout build
+- si le port `3000` est deja occupe, lancer Next avec un autre port
+- le keep-alive GitHub n'ouvre pas les tables metier : il passe par `keepalive_probe`
+
+## Statut
+
+Le repo est maintenant :
+
+- isole de Nyota
+- versionne sur GitHub
+- documente pour le run local
+- documente pour Supabase
+- equipe d'un keep-alive automatique
