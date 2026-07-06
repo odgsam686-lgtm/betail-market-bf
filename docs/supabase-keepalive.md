@@ -51,4 +51,16 @@ Dans `Settings > Secrets and variables > Actions` :
 
 Utiliser une table publique et lisible avec la cle `anon`.
 
-Pour Zeta, `products` est le meilleur candidat si la lecture catalogue publique reste active.
+Le plus propre pour Zeta est d'utiliser une table dediee :
+
+- `keepalive_probe`
+
+Migration fournie :
+
+- `supabase/migrations/0002_keepalive_probe.sql`
+
+Puis definir le secret GitHub :
+
+- `SUPABASE_KEEPALIVE_TABLE=keepalive_probe`
+
+Cette approche evite d'ouvrir une vraie table metier uniquement pour le keep-alive.
